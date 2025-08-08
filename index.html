@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Giảng Tương Tác: Đề Thi Anh Văn Lớp 10 TP.HCM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .lesson-container {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 20px;
+            z-index: 10;
+        }
+        .slide-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .slide-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+        }
+        .interactive-section {
+            background-color: #f7fafc;
+            border: 1px solid #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            margin-top: 1.5rem;
+            line-height: 1.8;
+        }
+        .passage {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        .option-label {
+            display: block;
+            background-color: #edf2f7;
+            padding: 0.8rem 1.25rem;
+            margin-bottom: 0.75rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            font-size: 1rem;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+        .option-label:hover {
+            background-color: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        .option-input:checked + .option-label {
+            background-color: #63b3ed;
+            color: white;
+            border-color: #4299e1;
+            box-shadow: 0 4px 6px rgba(66, 153, 225, 0.3);
+        }
+        .option-input {
+            display: none;
+        }
+        .button {
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .button:hover:enabled {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .quiz-check-button {
+            background-color: #dc2626;
+            color: white;
+        }
+        .quiz-check-button:hover:enabled {
+            background-color: #b91c1c;
+        }
+        .lesson-nav-button {
+            background-color: #48bb78;
+            color: white;
+        }
+        .lesson-nav-button:hover:enabled {
+            background-color: #38a169;
+        }
+        .feedback-message {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+            font-size: 1rem;
+        }
+        .feedback-correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .feedback-incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .final-message {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3748;
+            text-align: center;
+            margin-top: 2rem;
+        }
+        .restart-button {
+            background-color: #f6ad55;
+            color: white;
+            margin-top: 1rem;
+        }
+        .restart-button:hover:enabled {
+            background-color: #ed8936;
+        }
+        .effect-message {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 1rem 2rem;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border-radius: 1rem;
+            font-size: 2rem;
+            font-weight: 700;
+            z-index: 1000;
+            animation: bounce-in 1s ease-in-out;
+        }
+        .snowflakes-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 1s ease-out;
+        }
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 10px;
+            animation: fall 5s linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+        @keyframes bounce-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        .special-effect {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            z-index: 1000;
+            animation: bounce 1s forwards;
+            display: none; /* Bắt đầu ẩn */
+        }
+        @keyframes bounce {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.5); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="lesson-container">
+        <h1 class="text-3xl font-extrabold text-center text-gray-800 mb-6">Bài Giảng Tương Tác: Đề Thi Anh Văn Lớp 10 TP.HCM</h1>
+
+        <div id="lesson-slides">
+            <div id="slide-0" class="lesson-slide">
+                <h2 class="slide-title">Slide 1: Giới thiệu</h2>
+                <p class="slide-content">Chào mừng các em đến với bài giảng ôn thi Tiếng Anh vào lớp 10 tại TP. Hồ Chí Minh. Bài giảng này bao gồm các dạng câu hỏi thường gặp trong đề thi chính thức.</p>
+                <p class="slide-content">Mỗi khi trả lời đúng, một trong 4 hiệu ứng ngẫu nhiên sẽ xuất hiện để chúc mừng các em!</p>
+            </div>
+
+            <div id="slide-1" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 2: Phát âm (3 câu)</h2>
+                <p class="slide-content font-bold text-blue-800">Chọn từ có phần gạch chân được phát âm khác so với các từ còn lại.</p>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 1:</p>
+                    <div id="quiz-1-options" class="mb-4">
+                        <input type="radio" name="quiz1" id="q1o1" value="A" class="option-input"><label for="q1o1" class="option-label">A. h<u>ea</u>d</label>
+                        <input type="radio" name="quiz1" id="q1o2" value="B" class="option-input"><label for="q1o2" class="option-label">B. pl<u>ea</u>se</label>
+                        <input type="radio" name="quiz1" id="q1o3" value="C" class="option-input"><label for="q1o3" class="option-label">C. h<u>ea</u>vy</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="1" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-1"></div>
+                </div>
+            </div>
+            <div id="slide-2" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 3: Phát âm</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 2:</p>
+                    <div id="quiz-2-options" class="mb-4">
+                        <input type="radio" name="quiz2" id="q2o1" value="A" class="option-input"><label for="q2o1" class="option-label">A. w<u>e</u>ll</label>
+                        <input type="radio" name="quiz2" id="q2o2" value="B" class="option-input"><label for="q2o2" class="option-label">B. g<u>e</u>t</label>
+                        <input type="radio" name="quiz2" id="q2o3" value="C" class="option-input"><label for="q2o3" class="option-label">C. pr<u>e</u>tty</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="2" data-answer="C">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-2"></div>
+                </div>
+            </div>
+            <div id="slide-3" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 4: Phát âm</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 3:</p>
+                    <div id="quiz-3-options" class="mb-4">
+                        <input type="radio" name="quiz3" id="q3o1" value="A" class="option-input"><label for="q3o1" class="option-label">A. thank<u>s</u></label>
+                        <input type="radio" name="quiz3" id="q3o2" value="B" class="option-input"><label for="q3o2" class="option-label">B. cook<u>s</u></label>
+                        <input type="radio" name="quiz3" id="q3o3" value="C" class="option-input"><label for="q3o3" class="option-label">C. stay<u>s</u></label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="3" data-answer="C">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-3"></div>
+                </div>
+            </div>
+
+            <div id="slide-4" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 5: Trọng âm (3 câu)</h2>
+                <p class="slide-content font-bold text-blue-800">Chọn từ có trọng âm khác so với các từ còn lại.</p>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 4:</p>
+                    <div id="quiz-4-options" class="mb-4">
+                        <input type="radio" name="quiz4" id="q4o1" value="A" class="option-input"><label for="q4o1" class="option-label">A. 'modern</label>
+                        <input type="radio" name="quiz4" id="q4o2" value="B" class="option-input"><label for="q4o2" class="option-label">B. de'sign</label>
+                        <input type="radio" name="quiz4" id="q4o3" value="C" class="option-input"><label for="q4o3" class="option-label">C. 'city</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="4" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-4"></div>
+                </div>
+            </div>
+            <div id="slide-5" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 6: Trọng âm</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 5:</p>
+                    <div id="quiz-5-options" class="mb-4">
+                        <input type="radio" name="quiz5" id="q5o1" value="A" class="option-input"><label for="q5o1" class="option-label">A. a'ttend</label>
+                        <input type="radio" name="quiz5" id="q5o2" value="B" class="option-input"><label for="q5o2" class="option-label">B. 'festival</label>
+                        <input type="radio" name="quiz5" id="q5o3" value="C" class="option-input"><label for="q5o3" class="option-label">C. in'vite</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="5" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-5"></div>
+                </div>
+            </div>
+            <div id="slide-6" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 7: Trọng âm</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 6:</p>
+                    <div id="quiz-6-options" class="mb-4">
+                        <input type="radio" name="quiz6" id="q6o1" value="A" class="option-input"><label for="q6o1" class="option-label">A. 'photograph</label>
+                        <input type="radio" name="quiz6" id="q6o2" value="B" class="option-input"><label for="q6o2" class="option-label">B. po'pular</label>
+                        <input type="radio" name="quiz6" id="q6o3" value="C" class="option-input"><label for="q6o3" class="option-label">C. 'memory</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="6" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-6"></div>
+                </div>
+            </div>
+            
+            <div id="slide-7" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 8: Chọn đáp án đúng (4 câu)</h2>
+                <p class="slide-content font-bold text-blue-800">Chọn đáp án đúng nhất để hoàn thành câu.</p>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 7: The library has a large collection of books, many of _____ are very old.</p>
+                    <div id="quiz-7-options" class="mb-4">
+                        <input type="radio" name="quiz7" id="q7o1" value="A" class="option-input"><label for="q7o1" class="option-label">A. whom</label>
+                        <input type="radio" name="quiz7" id="q7o2" value="B" class="option-input"><label for="q7o2" class="option-label">B. which</label>
+                        <input type="radio" name="quiz7" id="q7o3" value="C" class="option-input"><label for="q7o3" class="option-label">C. that</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="7" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-7"></div>
+                </div>
+            </div>
+            <div id="slide-8" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 9: Chọn đáp án đúng</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 8: The boy _____ broke the window ran away.</p>
+                    <div id="quiz-8-options" class="mb-4">
+                        <input type="radio" name="quiz8" id="q8o1" value="A" class="option-input"><label for="q8o1" class="option-label">A. who</label>
+                        <input type="radio" name="quiz8" id="q8o2" value="B" class="option-input"><label for="q8o2" class="option-label">B. whose</label>
+                        <input type="radio" name="quiz8" id="q8o3" value="C" class="option-input"><label for="q8o3" class="option-label">C. which</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="8" data-answer="A">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-8"></div>
+                </div>
+            </div>
+            <div id="slide-9" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 10: Chọn đáp án đúng</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 9: We should reduce the amount of plastic _____ we use every day.</p>
+                    <div id="quiz-9-options" class="mb-4">
+                        <input type="radio" name="quiz9" id="q9o1" value="A" class="option-input"><label for="q9o1" class="option-label">A. who</label>
+                        <input type="radio" name="quiz9" id="q9o2" value="B" class="option-input"><label for="q9o2" class="option-label">B. which</label>
+                        <input type="radio" name="quiz9" id="q9o3" value="C" class="option-input"><label for="q9o3" class="option-label">C. where</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="9" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-9"></div>
+                </div>
+            </div>
+            <div id="slide-10" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 11: Chọn đáp án đúng</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 10: The old building _____ down last month.</p>
+                    <div id="quiz-10-options" class="mb-4">
+                        <input type="radio" name="quiz10" id="q10o1" value="A" class="option-input"><label for="q10o1" class="option-label">A. knocked</label>
+                        <input type="radio" name="quiz10" id="q10o2" value="B" class="option-input"><label for="q10o2" class="option-label">B. was knocked</label>
+                        <input type="radio" name="quiz10" id="q10o3" value="C" class="option-input"><label for="q10o3" class="option-label">C. knocks</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="10" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-10"></div>
+                </div>
+            </div>
+            
+            <div id="slide-11" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 12: Tìm lỗi sai (3 câu)</h2>
+                <p class="slide-content font-bold text-blue-800">Tìm lỗi sai trong mỗi câu sau.</p>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 11: The boy (A) **who** is sitting (B) **on** the bench (C) **was** my friend (D) **last year**.</p>
+                    <div id="quiz-11-options" class="mb-4">
+                        <input type="radio" name="quiz11" id="q11o1" value="A" class="option-input"><label for="q11o1" class="option-label">A</label>
+                        <input type="radio" name="quiz11" id="q11o2" value="B" class="option-input"><label for="q11o2" class="option-label">B</label>
+                        <input type="radio" name="quiz11" id="q11o3" value="C" class="option-input"><label for="q11o3" class="option-label">C</label>
+                        <input type="radio" name="quiz11" id="q11o4" value="D" class="option-input"><label for="q11o4" class="option-label">D</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="11" data-answer="C">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-11"></div>
+                </div>
+            </div>
+            <div id="slide-12" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 13: Tìm lỗi sai</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 12: My brother is (A) **not very** good (B) **at** cook (C) **but** he tries (D) **his best**.</p>
+                    <div id="quiz-12-options" class="mb-4">
+                        <input type="radio" name="quiz12" id="q12o1" value="A" class="option-input"><label for="q12o1" class="option-label">A</label>
+                        <input type="radio" name="quiz12" id="q12o2" value="B" class="option-input"><label for="q12o2" class="option-label">B</label>
+                        <input type="radio" name="quiz12" id="q12o3" value="C" class="option-input"><label for="q12o3" class="option-label">C</label>
+                        <input type="radio" name="quiz12" id="q12o4" value="D" class="option-input"><label for="q12o4" class="option-label">D</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="12" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-12"></div>
+                </div>
+            </div>
+            <div id="slide-13" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 14: Tìm lỗi sai</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 13: The book (A) **which** I bought (B) **last week** (C) **were** very (D) **interesting**.</p>
+                    <div id="quiz-13-options" class="mb-4">
+                        <input type="radio" name="quiz13" id="q13o1" value="A" class="option-input"><label for="q13o1" class="option-label">A</label>
+                        <input type="radio" name="quiz13" id="q13o2" value="B" class="option-input"><label for="q13o2" class="option-label">B</label>
+                        <input type="radio" name="quiz13" id="q13o3" value="C" class="option-input"><label for="q13o3" class="option-label">C</label>
+                        <input type="radio" name="quiz13" id="q13o4" value="D" class="option-input"><label for="q13o4" class="option-label">D</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="13" data-answer="C">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-13"></div>
+                </div>
+            </div>
+            
+            <div id="slide-14" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 15: Hoàn thành hội thoại (3 câu)</h2>
+                <p class="slide-content font-bold text-blue-800">Chọn đáp án đúng để hoàn thành đoạn hội thoại sau.</p>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 14:</p>
+                    <p>A: I am so tired. I have been studying all day.</p>
+                    <p>B: I know. Me too. _____?</p>
+                    <div id="quiz-14-options" class="mb-4 mt-4">
+                        <input type="radio" name="quiz14" id="q14o1" value="A" class="option-input"><label for="q14o1" class="option-label">A. What do you do?</label>
+                        <input type="radio" name="quiz14" id="q14o2" value="B" class="option-input"><label for="q14o2" class="option-label">B. What are you doing?</label>
+                        <input type="radio" name="quiz14" id="q14o3" value="C" class="option-input"><label for="q14o3" class="option-label">C. Do you want to take a break?</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="14" data-answer="C">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-14"></div>
+                </div>
+            </div>
+            <div id="slide-15" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 16: Hoàn thành hội thoại</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 15:</p>
+                    <p>A: I am so happy. I passed my exam!</p>
+                    <p>B: _____! I am so proud of you.</p>
+                    <div id="quiz-15-options" class="mb-4 mt-4">
+                        <input type="radio" name="quiz15" id="q15o1" value="A" class="option-input"><label for="q15o1" class="option-label">A. Congratulations</label>
+                        <input type="radio" name="quiz15" id="q15o2" value="B" class="option-input"><label for="q15o2" class="option-label">B. Good luck</label>
+                        <input type="radio" name="quiz15" id="q15o3" value="C" class="option-input"><label for="q15o3" class="option-label">C. I'm sorry to hear that</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="15" data-answer="A">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-15"></div>
+                </div>
+            </div>
+            <div id="slide-16" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 17: Hoàn thành hội thoại</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 16:</p>
+                    <p>A: Would you like to go to the cinema with me tonight?</p>
+                    <p>B: I would love to, _____ I have to study for my final exams.</p>
+                    <div id="quiz-16-options" class="mb-4 mt-4">
+                        <input type="radio" name="quiz16" id="q16o1" value="A" class="option-input"><label for="q16o1" class="option-label">A. so</label>
+                        <input type="radio" name="quiz16" id="q16o2" value="B" class="option-input"><label for="q16o2" class="option-label">B. but</label>
+                        <input type="radio" name="quiz16" id="q16o3" value="C" class="option-input"><label for="q16o3" class="option-label">C. and</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="16" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-16"></div>
+                </div>
+            </div>
+            
+            <div id="slide-17" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 18: Bài đọc điền từ (7 câu)</h2>
+                <p class="slide-content font-bold text-blue-800">Đọc đoạn văn sau và chọn đáp án đúng nhất để điền vào chỗ trống.</p>
+                <div class="interactive-section">
+                    <p class="passage">
+                        Photography is a popular hobby (17) ____ people of all ages. It is a great way to capture memories and to express your creativity. To take good photos, you need to understand how your camera works and how to use light and composition to your (18) ____. There are many different types of photography, including portrait, landscape, and street photography. No matter what your interests are, there is a type of photography for everyone. If you want to take better photos, there are many online courses and workshops (19) ____ can help you. With a little bit of practice, you can become a great photographer. Photography is not only a fun hobby, but it can also be a very (20) ____ career.
+                    </p>
+                </div>
+            </div>
+            <div id="slide-18" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 19: Bài đọc điền từ</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 17: (17) ____</p>
+                    <div id="quiz-17-options" class="mb-4">
+                        <input type="radio" name="quiz17" id="q17o1" value="A" class="option-input"><label for="q17o1" class="option-label">A. for</label>
+                        <input type="radio" name="quiz17" id="q17o2" value="B" class="option-input"><label for="q17o2" class="option-label">B. to</label>
+                        <input type="radio" name="quiz17" id="q17o3" value="C" class="option-input"><label for="q17o3" class="option-label">C. of</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="17" data-answer="A">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-17"></div>
+                </div>
+            </div>
+            <div id="slide-19" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 20: Bài đọc điền từ</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 18: (18) ____</p>
+                    <div id="quiz-18-options" class="mb-4">
+                        <input type="radio" name="quiz18" id="q18o1" value="A" class="option-input"><label for="q18o1" class="option-label">A. advantaged</label>
+                        <input type="radio" name="quiz18" id="q18o2" value="B" class="option-input"><label for="q18o2" class="option-label">B. advantage</label>
+                        <input type="radio" name="quiz18" id="q18o3" value="C" class="option-input"><label for="q18o3" class="option-label">C. advantageous</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="18" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-18"></div>
+                </div>
+            </div>
+            <div id="slide-20" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 21: Bài đọc điền từ</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 19: (19) ____</p>
+                    <div id="quiz-19-options" class="mb-4">
+                        <input type="radio" name="quiz19" id="q19o1" value="A" class="option-input"><label for="q19o1" class="option-label">A. who</label>
+                        <input type="radio" name="quiz19" id="q19o2" value="B" class="option-input"><label for="q19o2" class="option-label">B. which</label>
+                        <input type="radio" name="quiz19" id="q19o3" value="C" class="option-input"><label for="q19o3" class="option-label">C. where</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="19" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-19"></div>
+                </div>
+            </div>
+            <div id="slide-21" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 22: Bài đọc điền từ</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 20: (20) ____</p>
+                    <div id="quiz-20-options" class="mb-4">
+                        <input type="radio" name="quiz20" id="q20o1" value="A" class="option-input"><label for="q20o1" class="option-label">A. rewarding</label>
+                        <input type="radio" name="quiz20" id="q20o2" value="B" class="option-input"><label for="q20o2" class="option-label">B. reward</label>
+                        <input type="radio" name="quiz20" id="q20o3" value="C" class="option-input"><label for="q20o3" class="option-label">C. rewarded</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="20" data-answer="A">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-20"></div>
+                </div>
+            </div>
+            
+            <div id="slide-22" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 23: Bài đọc hiểu (4 câu)</h2>
+                <p class="slide-content font-bold text-blue-800">Đọc đoạn văn sau và trả lời các câu hỏi.</p>
+                <div class="interactive-section">
+                    <p class="passage">
+                        Global warming is a phenomenon that affects the Earth's climate system over a long period. It is primarily caused by human activities, especially the burning of fossil fuels, which increases greenhouse gas concentrations in the atmosphere. The consequences are far-reaching, including rising sea levels, extreme weather events, and a loss of biodiversity. Efforts to combat global warming involve a transition to renewable energy and the implementation of international agreements, such as the Paris Agreement, to reduce emissions.
+                    </p>
+                </div>
+            </div>
+            <div id="slide-23" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 24: Bài đọc hiểu</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 21: What is the main cause of global warming?</p>
+                    <div id="quiz-21-options" class="mb-4">
+                        <input type="radio" name="quiz21" id="q21o1" value="A" class="option-input"><label for="q21o1" class="option-label">A. The burning of fossil fuels.</label>
+                        <input type="radio" name="quiz21" id="q21o2" value="B" class="option-input"><label for="q21o2" class="option-label">B. The Paris Agreement.</label>
+                        <input type="radio" name="quiz21" id="q21o3" value="C" class="option-input"><label for="q21o3" class="option-label">C. A loss of biodiversity.</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="21" data-answer="A">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-21"></div>
+                </div>
+            </div>
+            <div id="slide-24" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 25: Bài đọc hiểu</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 22: What is one of the consequences of global warming?</p>
+                    <div id="quiz-22-options" class="mb-4">
+                        <input type="radio" name="quiz22" id="q22o1" value="A" class="option-input"><label for="q22o1" class="option-label">A. An increase in biodiversity.</label>
+                        <input type="radio" name="quiz22" id="q22o2" value="B" class="option-input"><label for="q22o2" class="option-label">B. Extreme weather events.</label>
+                        <input type="radio" name="quiz22" id="q22o3" value="C" class="option-input"><label for="q22o3" class="option-label">C. A decrease in greenhouse gas concentrations.</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="22" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-22"></div>
+                </div>
+            </div>
+            <div id="slide-25" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 26: Bài đọc hiểu</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 23: What is one of the solutions to combat global warming?</p>
+                    <div id="quiz-23-options" class="mb-4">
+                        <input type="radio" name="quiz23" id="q23o1" value="A" class="option-input"><label for="q23o1" class="option-label">A. An increase in fossil fuel consumption.</label>
+                        <input type="radio" name="quiz23" id="q23o2" value="B" class="option-input"><label for="q23o2" class="option-label">B. A transition to renewable energy.</label>
+                        <input type="radio" name="quiz23" id="q23o3" value="C" class="option-input"><label for="q23o3" class="option-label">C. A decrease in international agreements.</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="23" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-23"></div>
+                </div>
+            </div>
+            <div id="slide-26" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 27: Bài đọc hiểu</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 24: What is the main idea of this paragraph?</p>
+                    <div id="quiz-24-options" class="mb-4">
+                        <input type="radio" name="quiz24" id="q24o1" value="A" class="option-input"><label for="q24o1" class="option-label">A. The causes and effects of global warming.</label>
+                        <input type="radio" name="quiz24" id="q24o2" value="B" class="option-input"><label for="q24o2" class="option-label">B. The importance of the Paris Agreement.</label>
+                        <input type="radio" name="quiz24" id="q24o3" value="C" class="option-input"><label for="q24o3" class="option-label">C. The history of global warming.</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="24" data-answer="A">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-24"></div>
+                </div>
+            </div>
+            
+            <div id="slide-27" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 28: Viết lại câu (3 câu)</h2>
+                <p class="slide-content font-bold text-blue-800">Hoàn thành câu thứ hai sao cho có cùng nghĩa với câu ban đầu.</p>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 25: "I am going to the cinema tonight," she said.</p>
+                    <p>She said that _____.</p>
+                    <div id="quiz-25-options" class="mb-4 mt-4">
+                        <input type="radio" name="quiz25" id="q25o1" value="A" class="option-input"><label for="q25o1" class="option-label">A. she was going to the cinema tonight.</label>
+                        <input type="radio" name="quiz25" id="q25o2" value="B" class="option-input"><label for="q25o2" class="option-label">B. she was going to the cinema that night.</label>
+                        <input type="radio" name="quiz25" id="q25o3" value="C" class="option-input"><label for="q25o3" class="option-label">C. I was going to the cinema tonight.</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="25" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-25"></div>
+                </div>
+            </div>
+            <div id="slide-28" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 29: Viết lại câu</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 26: They built this bridge a hundred years ago.</p>
+                    <p>This bridge _____.</p>
+                    <div id="quiz-26-options" class="mb-4 mt-4">
+                        <input type="radio" name="quiz26" id="q26o1" value="A" class="option-input"><label for="q26o1" class="option-label">A. was built a hundred years ago.</label>
+                        <input type="radio" name="quiz26" id="q26o2" value="B" class="option-input"><label for="q26o2" class="option-label">B. built a hundred years ago.</label>
+                        <input type="radio" name="quiz26" id="q26o3" value="C" class="option-input"><label for="q26o3" class="option-label">C. is built a hundred years ago.</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="26" data-answer="A">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-26"></div>
+                </div>
+            </div>
+            <div id="slide-29" class="lesson-slide hidden">
+                <h2 class="slide-title">Slide 30: Viết lại câu</h2>
+                <div class="interactive-section mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-blue-800 mb-4">Câu 27: I started learning English in 2018.</p>
+                    <p>I have been _____.</p>
+                    <div id="quiz-27-options" class="mb-4 mt-4">
+                        <input type="radio" name="quiz27" id="q27o1" value="A" class="option-input"><label for="q27o1" class="option-label">A. learning English in 2018.</label>
+                        <input type="radio" name="quiz27" id="q27o2" value="B" class="option-input"><label for="q27o2" class="option-label">B. learning English since 2018.</label>
+                        <input type="radio" name="quiz27" id="q27o3" value="C" class="option-input"><label for="q27o3" class="option-label">C. learned English since 2018.</label>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button class="button quiz-check-button" data-quiz-id="27" data-answer="B">Kiểm Tra</button>
+                    </div>
+                    <div class="feedback-message hidden" id="feedback-27"></div>
+                </div>
+            </div>
+
+            <div id="final-screen" class="lesson-slide hidden">
+                <h2 class="slide-title">Hoàn Thành Bài Giảng!</h2>
+                <p class="final-message">🎉 Chúc mừng! Bạn đã hoàn thành 40 slides luyện tập đề thi lớp 10.</p>
+                <button id="restart-lesson-button" class="button restart-button w-full mt-8">Luyện tập lại</button>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center mt-8">
+            <button id="prev-slide-button" class="button lesson-nav-button" disabled>Slide Trước</button>
+            <span id="slide-indicator" class="text-lg font-semibold text-gray-700">Slide 1 / 31</span>
+            <button id="next-slide-button" class="button lesson-nav-button">Slide Tiếp Theo</button>
+        </div>
+    </div>
+    
+    <div class="special-effect hidden"></div>
+    <div class="snowflakes-container fixed top-0 left-0 w-full h-full pointer-events-none z-0"></div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.lesson-slide');
+        const prevButton = document.getElementById('prev-slide-button');
+        const nextButton = document.getElementById('next-slide-button');
+        const slideIndicator = document.getElementById('slide-indicator');
+        const restartLessonButton = document.getElementById('restart-lesson-button');
+        const totalLessonSlides = slides.length - 1;
+
+        // Effects containers
+        const specialEffectDiv = document.querySelector('.special-effect');
+        const snowflakesContainer = document.querySelector('.snowflakes-container');
+
+        // Functions for random effects
+        function triggerRandomEffect() {
+            const effects = ['confetti', 'snowflakes', 'congratulation_message', 'bouncing_emoji'];
+            const randomEffect = effects[Math.floor(Math.random() * effects.length)];
+
+            switch (randomEffect) {
+                case 'confetti':
+                    confetti({
+                        particleCount: 150,
+                        spread: 120,
+                        origin: { y: 0.6 }
+                    });
+                    break;
+                case 'snowflakes':
+                    triggerSnowfall();
+                    break;
+                case 'congratulation_message':
+                    showRandomMessage();
+                    break;
+                case 'bouncing_emoji':
+                    showBouncingEmoji();
+                    break;
+            }
+        }
+
+        // Effect 1: Snowflakes
+        function createSnowflakes() {
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.textContent = '❅';
+                snowflake.style.position = 'absolute';
+                snowflake.style.color = 'white';
+                snowflake.style.fontSize = Math.random() * 20 + 10 + 'px';
+                snowflake.style.left = Math.random() * window.innerWidth + 'px';
+                snowflake.style.animationName = 'fall';
+                snowflake.style.animationDuration = Math.random() * 5 + 5 + 's';
+                snowflake.style.animationTimingFunction = 'linear';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.opacity = Math.random();
+                snowflakesContainer.appendChild(snowflake);
+            }
+        }
+        function triggerSnowfall() {
+            snowflakesContainer.style.opacity = 1;
+            snowflakesContainer.innerHTML = '';
+            createSnowflakes();
+            setTimeout(() => {
+                snowflakesContainer.style.opacity = 0;
+            }, 3000);
+        }
+
+        // Effect 2: Message
+        function showRandomMessage() {
+            const messages = ['Tuyệt vời!', 'Chính xác!', 'Rất tốt!', 'Xuất sắc!', 'Giỏi lắm!'];
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            const messageEl = document.createElement('div');
+            messageEl.className = 'effect-message';
+            messageEl.textContent = randomMessage;
+            document.body.appendChild(messageEl);
+            setTimeout(() => {
+                messageEl.remove();
+            }, 2000);
+        }
+        
+        // Effect 3: Bouncing Emoji
+        function showBouncingEmoji() {
+            const emojis = ['👍', '🎉', '🌟', '✅', '🥳'];
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            specialEffectDiv.textContent = randomEmoji;
+            specialEffectDiv.style.display = 'block';
+            setTimeout(() => {
+                specialEffectDiv.style.display = 'none';
+            }, 1500);
+        }
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.add('hidden');
+                if (i === index) {
+                    slide.classList.remove('hidden');
+                }
+            });
+
+            prevButton.disabled = (index === 0);
+            
+            if (index < totalLessonSlides) {
+                nextButton.classList.remove('hidden');
+            } else {
+                nextButton.classList.add('hidden');
+            }
+
+            if (index < totalLessonSlides) {
+                slideIndicator.textContent = `Slide ${index + 1} / ${totalLessonSlides}`;
+            } else {
+                slideIndicator.textContent = `Hoàn thành!`;
+            }
+        }
+
+        prevButton.addEventListener('click', () => {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                showSlide(currentSlideIndex);
+            }
+        });
+
+        nextButton.addEventListener('click', () => {
+            if (currentSlideIndex < totalLessonSlides) {
+                currentSlideIndex++;
+                showSlide(currentSlideIndex);
+            }
+        });
+
+        restartLessonButton.addEventListener('click', () => {
+            currentSlideIndex = 0;
+            showSlide(currentSlideIndex);
+            document.querySelectorAll('.interactive-section input').forEach(input => {
+                input.disabled = false;
+                input.checked = false;
+            });
+            document.querySelectorAll('.feedback-message').forEach(feedback => {
+                feedback.classList.add('hidden');
+                feedback.textContent = '';
+                feedback.classList.remove('feedback-correct', 'feedback-incorrect');
+            });
+            document.querySelectorAll('.quiz-check-button').forEach(button => {
+                button.disabled = true;
+                button.classList.remove('hidden');
+            });
+        });
+
+        document.querySelectorAll('.quiz-check-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const quizId = e.target.dataset.quizId;
+                const correctAnswer = e.target.dataset.answer;
+                const feedbackDiv = document.getElementById(`feedback-${quizId}`);
+                const selectedOption = document.querySelector(`input[name="quiz${quizId}"]:checked`);
+                
+                feedbackDiv.classList.remove('hidden', 'feedback-correct', 'feedback-incorrect');
+                
+                if (selectedOption && selectedOption.value === correctAnswer) {
+                    feedbackDiv.classList.add('feedback-correct');
+                    feedbackDiv.textContent = 'Chính xác! 🎉';
+                    
+                    triggerRandomEffect();
+                    
+                    e.target.disabled = true;
+                    setTimeout(() => {
+                        currentSlideIndex++;
+                        showSlide(currentSlideIndex);
+                    }, 2500); // Wait for the effect to finish before moving to the next slide
+                } else {
+                    feedbackDiv.classList.add('feedback-incorrect');
+                    feedbackDiv.textContent = 'Chưa đúng, hãy thử lại!';
+                }
+            });
+        });
+
+        document.querySelectorAll('.interactive-section input[type="radio"]').forEach(input => {
+            input.addEventListener('change', (e) => {
+                const quizId = e.target.name.replace('quiz', '');
+                const checkButton = document.querySelector(`.quiz-check-button[data-quiz-id="${quizId}"]`);
+                if (checkButton) {
+                    checkButton.disabled = false;
+                }
+            });
+        });
+
+        document.querySelectorAll('.quiz-check-button').forEach(button => {
+            button.disabled = true;
+        });
+
+        showSlide(currentSlideIndex);
+    </script>
+</body>
+</html>
